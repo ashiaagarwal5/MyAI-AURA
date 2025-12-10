@@ -12,6 +12,9 @@ import taskRoutes from './routes/tasks';
 import scheduleRoutes from './routes/schedule';
 import carePlanRoutes from './routes/carePlan';
 import feedbackRoutes from './routes/feedback';
+import integrationsRoutes from './routes/integrations';
+import webhookRoutes from './routes/webhooks';
+import mlRoutes from './routes/ml';
 
 dotenv.config();
 
@@ -42,6 +45,9 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/schedule', scheduleRoutes);
 app.use('/api/care-plan', carePlanRoutes);
 app.use('/api/feedback', feedbackRoutes);
+app.use('/api/integrations', integrationsRoutes);
+app.use('/api/webhooks', webhookRoutes);
+app.use('/api/ml', mlRoutes);
 
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

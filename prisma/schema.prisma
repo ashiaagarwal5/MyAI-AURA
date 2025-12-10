@@ -32,6 +32,8 @@ model User {
   calendarConnections CalendarConnection[]
   healthConnections HealthConnection[]
   dailyPlans        DailyPlan[]
+  medicalRecords    MedicalRecord[]
+  scheduleFeedback  ScheduleFeedback[]
 }
 
 // Health Data Snapshot
@@ -199,6 +201,43 @@ model DailyPlan {
 
   @@unique([userId, date])
   @@index([userId, date])
+}
+
+// Medical Record
+model MedicalRecord {
+  id            String   @id @default(uuid())
+  userId        String
+  type          String   // "blood_test", "procedure", "imaging", "lab_result", "prescription", "other"
+  title         String
+  date          DateTime
+  provider      String?
+  fileUrl       String?
+  extractedData Json?    // Extracted data from OCR/AI processing
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([userId, date])
+}
+
+// Schedule Feedback (for ML learning)
+model ScheduleFeedback {
+  id              String   @id @default(uuid())
+  userId          String
+  scheduleItemId  String   // ID of the scheduled item
+  itemType        String   // "task", "exercise", "meal", "sleep", "break"
+  worked          Boolean  // Did this work for the user?
+  rating          Int?     // 1-5 rating
+  comment         String?
+  timestamp       DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, timestamp])
+  @@index([itemType, worked])
 }
 
 // Audit Log (for compliance)
