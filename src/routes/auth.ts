@@ -59,10 +59,17 @@ router.post('/register', async (req, res) => {
     });
 
     // Generate token
+    const expiresIn: string | number = process.env.JWT_EXPIRES_IN || '7d';
+
+    const secret = process.env.JWT_SECRET as jwt.Secret;
+    if(!secret) {
+      throw new Error('JWT_SECRET not configured');
+    }
+
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET!,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+      secret,
+      { expiresIn }
     );
 
     res.status(201).json({ user, token });
@@ -96,10 +103,17 @@ router.post('/login', async (req, res) => {
     }
 
     // Generate token
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      console.error('JWT_SECRET is not configured');
+      return res.status(500).json({ error: 'Server configuration error', details: 'JWT_SECRET not configured' });
+    }
+
+    const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET!,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+      secret,
+      { expiresIn }
     );
 
     res.json({

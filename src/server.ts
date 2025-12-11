@@ -15,6 +15,7 @@ import feedbackRoutes from './routes/feedback';
 import integrationsRoutes from './routes/integrations';
 import webhookRoutes from './routes/webhooks';
 import mlRoutes from './routes/ml';
+import debugRoutes from './routes/debug';
 
 dotenv.config();
 
@@ -48,6 +49,11 @@ app.use('/api/feedback', feedbackRoutes);
 app.use('/api/integrations', integrationsRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/ml', mlRoutes);
+
+// Debug routes (remove in production or protect with admin auth)
+if (process.env.NODE_ENV === 'development') {
+  app.use('/api/debug', debugRoutes);
+}
 
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
